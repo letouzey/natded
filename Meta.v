@@ -53,7 +53,7 @@ Proof.
  intros.
  unfold fsubst.
  apply Pr_vmap; auto.
- intros x. unfold varsubst. case eqbspec; auto.
+ intros x. unfold varsubst. case_eqb; auto.
 Qed.
 
 Lemma Valid_vmap logic (d:derivation) :
@@ -75,7 +75,7 @@ Lemma Valid_fsubst logic (d:derivation) :
 Proof.
  intros.
  apply Valid_vmap; auto.
- intros x. unfold varsubst. case eqbspec; auto.
+ intros x. unfold varsubst. case_eqb; auto.
 Qed.
 
 (** We could even be more specific about the derivation of
@@ -167,7 +167,7 @@ Lemma Valid_fsubst_direct logic (d:derivation) v t :
 Proof.
  intros.
  split. apply Valid_vmap_direct; auto.
- intros x. unfold varsubst. case eqbspec; auto.
+ intros x. unfold varsubst. case_eqb; auto.
  now apply claim_vmap.
 Qed.
 
@@ -197,7 +197,7 @@ Lemma closed_deriv_fsubst (d:derivation) v t :
  BClosed d -> BClosed t -> BClosed (fsubst v t d).
 Proof.
  intros. apply closed_deriv_vmap; auto.
- intros x. unfold varsubst. case eqbspec; auto.
+ intros x. unfold varsubst. case_eqb; auto.
 Qed.
 
 (** Weakening of contexts and sequents *)
@@ -242,7 +242,7 @@ Qed.
 
 Lemma sub_rename_else x z v : v<>x -> sub_rename x z v = FVar v.
 Proof.
- unfold sub_rename. now case eqbspec.
+ unfold sub_rename. now case_eqb.
 Qed.
 
 Lemma vmap_rename_notIn x z (c:context) :
@@ -250,7 +250,7 @@ Lemma vmap_rename_notIn x z (c:context) :
 Proof.
  intros NE IN. apply ctx_fvars_vmap in IN.
  rewrite flatmap_in in IN. destruct IN as (v & IN & _).
- revert IN. unfold sub_rename. case eqbspec; cbn; namedec.
+ revert IN. unfold sub_rename. case_eqb; cbn; namedec.
 Qed.
 
 Lemma form_rename_id x z (f:formula) :
@@ -272,7 +272,7 @@ Proof.
  intros.
  rewrite ctx_vmap_vmap.
  apply ctx_vmap_id.
- unfold sub_rename. intros. case eqbspec; cbn; auto with eqb set.
+ unfold sub_rename. intros. case_eqb; cbn; auto with eqb set.
 Qed.
 
 Ltac tryinst2 :=

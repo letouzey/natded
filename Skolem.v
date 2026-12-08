@@ -78,7 +78,7 @@ Lemma Skolem_signext sign f n :
  SignExtend sign (Skolem_sign sign f n).
 Proof.
  intros Hc.
- split; intro s; red; cbn; auto. case eqbspec; intros; subst; auto.
+ split; intro s; red; cbn; auto. case_eqb; intros; subst; auto.
 Qed.
 
 (** The Skolem axiom for formula A, new symbol f of arity n.
@@ -144,7 +144,7 @@ Proof.
 set (sign' := Skolem_sign _ _ _).
 set (funs' := fun s => if s =? f then NFun n (ncurry phi) else funs mo s).
 eapply (Build_PreModel sign' (someone mo) funs' (preds mo)); intros s.
-- unfold funs'. cbn. case eqbspec; intros; auto using funsOk.
+- unfold funs'. cbn. case_eqb; intros; auto using funsOk.
 - cbn. apply predsOk.
 Defined.
 
@@ -153,7 +153,7 @@ Lemma Skolem_premodelext sign M (mo:PreModel M sign) f n phi :
  PreModelExtend mo (Skolem_premodel mo f n phi).
 Proof.
  intro H. constructor; auto; intro s; red; cbn; auto.
- case eqbspec; auto. intros ->. left.
+ case_eqb; auto. intros ->. left.
  generalize (funsOk mo f). rewrite H. now destruct funs.
 Qed.
 

@@ -722,8 +722,7 @@ apply IN_Sing_EQ.
 apply IN_sound_right with (Sing A); auto with zfc.
 change (EQ (Paire Vide (Sing A')) (Sing B) -> EQ A B) in |- *.
 intros zz.
-elimtype F.
-apply (not_EQ_Sing_Vide A').
+destruct (not_EQ_Sing_Vide A').
 apply EQ_tran with B.
 apply IN_Sing_EQ.
 apply IN_sound_right with (Paire Vide (Sing A')); auto with zfc.
@@ -1002,9 +1001,7 @@ apply IN_Union with (Nat (S n)).
 auto with zfc.
 
 apply IN_sound_left with (Nat n).
-auto with zfc.
-
-auto with zfc.
+auto with zfc; try auto with zfc.
 change (IN (Nat n) (Succ (Nat n))) in |- *; auto with zfc.
 
 intros.

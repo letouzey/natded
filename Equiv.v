@@ -148,7 +148,7 @@ Proof.
  induction f; simpl; intros stk stk' EQ; f_equal; auto with set.
  - injection (nam2mix_term_indep stk stk' (Fun "" l)); auto.
  - apply IHf. intros v' Hv'; simpl.
-   case eqbspec; auto.
+   case_eqb; auto.
    intros NE. f_equal. apply EQ. namedec.
 Qed.
 
@@ -181,8 +181,8 @@ Proof.
  destruct (in_dec string_dec v stk).
  - rewrite 2 list_index_app_l; auto.
  - rewrite 2 list_index_app_r; auto. simpl.
-   case eqbspec; [intros ->;intuition|].
-   case eqbspec; [intros ->;intuition|auto].
+   case_eqb; [intros ->;intuition|].
+   case_eqb; [intros ->;intuition|auto].
 Qed.
 
 (** [nam2mix_term] is injective *)
@@ -210,13 +210,13 @@ Lemma nam2mix_term_rename stk stk' x z t :
  nam2mix_term (stk++x::stk') t.
 Proof.
  induction t as [v|f l IH] using term_ind'; intros Hx Hz NI; cbn in *.
- - case eqbspec; [intros ->|intros NE]; cbn.
+ - case_eqb; [intros ->|intros NE]; cbn.
    + rewrite 2 list_index_app_r by intuition.
      simpl. rewrite 2 eqb_refl. auto.
    + destruct (In_dec string_dec v stk).
      * rewrite 2 list_index_app_l; auto.
      * rewrite 2 list_index_app_r by auto. simpl.
-       do 2 case eqbspec; intuition.
+       do 2 case_eqb; intuition.
  - f_equal; clear f.
    rewrite !map_map. apply map_ext_in. eauto using unionmap_notin.
 Qed.
@@ -227,11 +227,11 @@ Lemma nam2mix_term_subst stk x u t:
  Mix.fsubst x (nam2mix_term stk u) (nam2mix_term stk t).
 Proof.
  induction t as [v|f l IH] using term_ind'; intros NI; cbn.
- - case eqbspec; [intros ->|intros NE]; cbn.
+ - case_eqb; [intros ->|intros NE]; cbn.
    + rewrite <-list_index_notin in NI. rewrite NI.
      cbn. unfold Mix.varsubst. now rewrite eqb_refl.
    + destruct (list_index v stk); cbn; auto.
-     unfold Mix.varsubst. case eqbspec; intuition.
+     unfold Mix.varsubst. case_eqb; intuition.
  - f_equal; clear f.
    rewrite !map_map. apply map_ext_in; auto.
 Qed.
@@ -244,14 +244,14 @@ Lemma term_subst_bsubst stk x u t :
              (nam2mix_term (stk++[x]) t).
 Proof.
   induction t as [v|f l IH] using term_ind'; intros X U; cbn in *.
- - case eqbspec; [intros ->|intros NE]; cbn.
+ - case_eqb; [intros ->|intros NE]; cbn.
    + rewrite list_index_app_r; auto. cbn. rewrite eqb_refl. cbn.
      rewrite Nat.add_0_r. rewrite eqb_refl.
      now apply nam2mix_term_nostack.
    + rewrite list_index_app_l' by (simpl; intuition).
      destruct (list_index v stk) eqn:E; cbn; auto.
      apply list_index_lt_length in E.
-     case eqbspec; intros; subst; auto; lia.
+     case_eqb; intros; subst; auto; lia.
  - f_equal; clear f.
    rewrite !map_map. apply map_ext_in. auto.
 Qed.
@@ -271,7 +271,7 @@ Proof.
  - injection (nam2mix_term_rename stk stk' x z (Fun "" l)); easy.
  - intuition.
  - intuition.
- - case eqbspec; [intros <-|intros NE]; cbn.
+ - case_eqb; [intros <-|intros NE]; cbn.
    + symmetry.
      apply (nam2mix_shadowstack' (x::stk)).
      * simpl; auto.
@@ -312,14 +312,14 @@ Proof.
  - intuition.
  - intuition.
  - intuition.
- - case eqbspec.
+ - case_eqb.
    + intros ->.
      unfold Mix.fsubst.
      rewrite Toolbox.form_vmap_id; auto.
      intros x. rewrite nam2mix_fvars. simpl.
      unfold Mix.varsubst.
      intros IN.
-     case eqbspec; auto. intros <-. namedec.
+     case_eqb; auto. intros <-. namedec.
    + intros NE.
      destruct (Names.mem v (Term.vars u)) eqn:IN; simpl.
      * f_equal.
@@ -346,7 +346,7 @@ Proof.
  intros NI.
  rewrite nam2mix_subst_fsubst; auto.
  - cbn. unfold Mix.fsubst. rewrite Toolbox.form_vmap_id; auto.
-   intros v Hv. unfold Mix.varsubst. case eqbspec; auto. now intros ->.
+   intros v Hv. unfold Mix.varsubst. case_eqb; auto. now intros ->.
  - intros v Hv. cbn. nameiff. now intros ->.
 Qed.
 
@@ -368,7 +368,7 @@ Proof.
  - intuition.
  - intuition.
  - intuition.
- - case eqbspec; simpl.
+ - case_eqb; simpl.
    + intros <-.
      f_equal.
      change (x::stk++[x]) with ((x::stk)++[x]).
@@ -482,13 +482,13 @@ Qed.
 
 (** Some consequences about [AlphaEq] *)
 
-Instance AEq_equiv : Equivalence AlphaEq.
+#[global] Instance AEq_equiv : Equivalence AlphaEq.
 Proof.
  split; [ intros x | intros x y | intros x y z ];
   rewrite <- !nam2mix_canonical; congruence.
 Qed.
 
-Instance : Proper (eq ==> eq ==> AlphaEq ==> AlphaEq) subst.
+#[global] Instance : Proper (eq ==> eq ==> AlphaEq ==> AlphaEq) subst.
 Proof.
  intros x x' <- t t' <- f f' Hf.
  apply nam2mix_canonical.
@@ -587,7 +587,7 @@ Qed.
 Lemma nam2mix_eqb (f f' : Nam.formula) :
  (nam2mix [] f =? nam2mix [] f') = (f =? f').
 Proof.
- case eqbspec; rewrite nam2mix_canonical.
+ case_eqb; rewrite nam2mix_canonical.
  - intros. symmetry. now apply AlphaEq_equiv.
  - intros H. rewrite <- AlphaEq_equiv in H.
    symmetry. exact (not_true_is_false _ H).

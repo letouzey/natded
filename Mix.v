@@ -129,34 +129,34 @@ Definition fsubst {A}`{VMap A} (v:variable)(u:term) :=
 
 (** Some structural extensions of these generic functions *)
 
-Instance check_list {A}`{Check A} : Check (list A) :=
+#[global] Instance check_list {A}`{Check A} : Check (list A) :=
  fun (sign : signature) => List.forallb (check sign).
 
-Instance bsubst_list {A}`{BSubst A} : BSubst (list A) :=
+#[global] Instance bsubst_list {A}`{BSubst A} : BSubst (list A) :=
  fun n t => List.map (bsubst n t).
 
-Instance level_list {A}`{Level A} : Level (list A) :=
+#[global] Instance level_list {A}`{Level A} : Level (list A) :=
  fun l => list_max (List.map level l).
 
-Instance fvars_list {A}`{FVars A} : FVars (list A) :=
+#[global] Instance fvars_list {A}`{FVars A} : FVars (list A) :=
  Names.unionmap fvars.
 
-Instance vmap_list {A}`{VMap A} : VMap (list A) :=
+#[global] Instance vmap_list {A}`{VMap A} : VMap (list A) :=
  fun h => List.map (vmap h).
 
-Instance check_pair {A B}`{Check A}`{Check B} : Check (A*B) :=
+#[global] Instance check_pair {A B}`{Check A}`{Check B} : Check (A*B) :=
  fun (sign : signature) '(a,b) => check sign a &&& check sign b.
 
-Instance bsubst_pair {A B}`{BSubst A}`{BSubst B} : BSubst (A*B) :=
+#[global] Instance bsubst_pair {A B}`{BSubst A}`{BSubst B} : BSubst (A*B) :=
  fun n t '(a,b) => (bsubst n t a, bsubst n t b).
 
-Instance level_pair {A B}`{Level A}`{Level B} : Level (A*B) :=
+#[global] Instance level_pair {A B}`{Level A}`{Level B} : Level (A*B) :=
  fun '(a,b) => Nat.max (level a) (level b).
 
-Instance fvars_pair {A B}`{FVars A}`{FVars B} : FVars (A*B) :=
+#[global] Instance fvars_pair {A B}`{FVars A}`{FVars B} : FVars (A*B) :=
  fun '(a,b) => Names.union (fvars a) (fvars b).
 
-Instance vmap_pair {A B}`{VMap A}`{VMap B} : VMap (A*B) :=
+#[global] Instance vmap_pair {A B}`{VMap A}`{VMap B} : VMap (A*B) :=
  fun h '(a,b) => (vmap h a, vmap h b).
 
 
@@ -164,7 +164,7 @@ Instance vmap_pair {A B}`{VMap A}`{VMap B} : VMap (A*B) :=
     iff it only refer to known function symbols and use them
     with the correct arity. *)
 
-Instance check_term : Check term :=
+#[global] Instance check_term : Check term :=
  fun (sign : signature) =>
  fix check_term t :=
  match t with
@@ -179,7 +179,7 @@ Instance check_term : Check term :=
 
 Compute check (Finite.to_infinite peano_sign) peano_term_example.
 
-Instance term_fvars : FVars term :=
+#[global] Instance term_fvars : FVars term :=
  fix term_fvars t :=
  match t with
  | BVar _ => Names.empty
@@ -187,7 +187,7 @@ Instance term_fvars : FVars term :=
  | Fun _ args => Names.unionmap term_fvars args
  end.
 
-Instance term_level : Level term :=
+#[global] Instance term_level : Level term :=
  fix term_level t :=
  match t with
  | BVar n => S n
@@ -195,7 +195,7 @@ Instance term_level : Level term :=
  | Fun _ args => list_max (map term_level args)
  end.
 
-Instance term_bsubst : BSubst term :=
+#[global] Instance term_bsubst : BSubst term :=
  fun n u =>
  fix bsubst t :=
   match t with
@@ -204,7 +204,7 @@ Instance term_bsubst : BSubst term :=
   | Fun f args => Fun f (List.map bsubst args)
   end.
 
-Instance term_vmap : VMap term :=
+#[global] Instance term_vmap : VMap term :=
  fun (h:variable->term) =>
  fix vmap t :=
   match t with
@@ -213,7 +213,7 @@ Instance term_vmap : VMap term :=
   | Fun f args => Fun f (List.map vmap args)
   end.
 
-Instance term_eqb : Eqb term :=
+#[global] Instance term_eqb : Eqb term :=
  fix term_eqb t1 t2 :=
   match t1, t2 with
   | BVar n1, BVar n2 => n1 =? n2
@@ -225,7 +225,7 @@ Instance term_eqb : Eqb term :=
 
 (** [lift k] adds 1 to [BVar] indices that are >= k *)
 
-Instance term_lift : Lift term :=
+#[global] Instance term_lift : Lift term :=
  fix term_lift k t :=
   match t with
   | BVar n => if k <=? n then BVar (S n) else t
@@ -307,7 +307,7 @@ Definition test_form := (∃ (True <-> Pred "p" [#0;#0]))%form.
 
 (** Utilities about formula *)
 
-Instance check_formula : Check formula :=
+#[global] Instance check_formula : Check formula :=
  fun (sign : signature) =>
  fix check_formula f :=
   match f with
@@ -323,7 +323,7 @@ Instance check_formula : Check formula :=
      end
   end.
 
-Instance form_level : Level formula :=
+#[global] Instance form_level : Level formula :=
   fix form_level f :=
   match f with
   | True | False => 0
@@ -340,7 +340,7 @@ Instance form_level : Level formula :=
     Actually, we'll mostly use [bsubst] when [t] is [BClosed].
     Notable exception : induction schema in Peano.v *)
 
-Instance form_bsubst : BSubst formula :=
+#[global] Instance form_bsubst : BSubst formula :=
  fix form_bsubst n t f :=
  match f with
   | True | False => f
@@ -350,7 +350,7 @@ Instance form_bsubst : BSubst formula :=
   | Quant q f' => Quant q (form_bsubst (S n) (lift 0 t) f')
  end.
 
-Instance form_fvars : FVars formula :=
+#[global] Instance form_fvars : FVars formula :=
  fix form_fvars f :=
   match f with
   | True | False => Names.empty
@@ -360,7 +360,7 @@ Instance form_fvars : FVars formula :=
   | Pred _ args => Names.unionmap fvars args
   end.
 
-Instance form_vmap : VMap formula :=
+#[global] Instance form_vmap : VMap formula :=
  fun (h:variable->term) =>
  fix form_vmap f :=
    match f with
@@ -371,7 +371,7 @@ Instance form_vmap : VMap formula :=
    | Quant q f' => Quant q (form_vmap f')
    end.
 
-Instance form_eqb : Eqb formula :=
+#[global] Instance form_eqb : Eqb formula :=
  fix form_eqb f1 f2 :=
   match f1, f2 with
   | True, True | False, False => true
@@ -394,7 +394,7 @@ Compute eqb
 (** [lift k f] adds 1 to [BVar] indices that are >= k.
     Note that this threshold is increased when entering a quantifier. *)
 
-Instance form_lift : Lift formula :=
+#[global] Instance form_lift : Lift formula :=
  fix form_lift k f :=
  match f with
  | True | False => f
@@ -424,22 +424,22 @@ Infix "⊢" := Seq (at level 100).
 Definition print_seq '(Γ ⊢ A) :=
   print_ctx Γ ++ " ⊢ " ++ print_formula A.
 
-Instance check_seq : Check sequent :=
+#[global] Instance check_seq : Check sequent :=
  fun sign '(Γ ⊢ A) => check sign Γ &&& check sign A.
 
-Instance bsubst_seq : BSubst sequent :=
+#[global] Instance bsubst_seq : BSubst sequent :=
  fun n u '(Γ ⊢ A) => (bsubst n u Γ ⊢ bsubst n u A).
 
-Instance level_seq : Level sequent :=
+#[global] Instance level_seq : Level sequent :=
  fun '(Γ ⊢ A) => Nat.max (level Γ) (level A).
 
-Instance seq_fvars : FVars sequent :=
+#[global] Instance seq_fvars : FVars sequent :=
  fun '(Γ ⊢ A) => Names.union (fvars Γ) (fvars A).
 
-Instance seq_vmap : VMap sequent :=
+#[global] Instance seq_vmap : VMap sequent :=
  fun h '(Γ ⊢ A) => (vmap h Γ ⊢ vmap h A).
 
-Instance seq_eqb : Eqb sequent :=
+#[global] Instance seq_eqb : Eqb sequent :=
  fun '(Γ1 ⊢ A1) '(Γ2 ⊢ A2) => (Γ1 =? Γ2) &&& (A1 =? A2).
 
 (** Derivation *)
@@ -467,26 +467,26 @@ Definition claim '(Rule _ s _) := s.
     - bounded-vars level (used by the [BClosed] predicate),
     - check w.r.t. signature *)
 
-Instance level_rule_kind : Level rule_kind :=
+#[global] Instance level_rule_kind : Level rule_kind :=
  fun r =>
  match r with
  | All_e wit | Ex_i wit => level wit
  | _ => 0
  end.
 
-Instance level_derivation : Level derivation :=
+#[global] Instance level_derivation : Level derivation :=
  fix level_derivation d :=
   let '(Rule r s ds) := d in
   list_max (level r :: level s :: List.map level_derivation ds).
 
-Instance check_rule_kind : Check rule_kind :=
+#[global] Instance check_rule_kind : Check rule_kind :=
  fun sign r =>
  match r with
  | All_e wit | Ex_i wit => check sign wit
  | _ => true
  end.
 
-Instance check_derivation : Check derivation :=
+#[global] Instance check_derivation : Check derivation :=
  fun sign =>
  fix check_derivation d :=
   let '(Rule r s ds) := d in
@@ -494,7 +494,7 @@ Instance check_derivation : Check derivation :=
   check sign s &&&
   List.forallb check_derivation ds.
 
-Instance fvars_rule : FVars rule_kind :=
+#[global] Instance fvars_rule : FVars rule_kind :=
  fun r =>
  match r with
  | All_i x | Ex_e x => Names.singleton x
@@ -502,12 +502,12 @@ Instance fvars_rule : FVars rule_kind :=
  | _ => Names.empty
  end.
 
-Instance fvars_derivation : FVars derivation :=
+#[global] Instance fvars_derivation : FVars derivation :=
  fix fvars_derivation d :=
   let '(Rule r s ds) := d in
   Names.unions [fvars r; fvars s; Names.unionmap fvars_derivation ds].
 
-Instance bsubst_rule : BSubst rule_kind :=
+#[global] Instance bsubst_rule : BSubst rule_kind :=
  fun n u r =>
  match r with
  | All_e wit => All_e (bsubst n u wit)
@@ -515,12 +515,12 @@ Instance bsubst_rule : BSubst rule_kind :=
  | _ => r
  end.
 
-Instance bsubst_deriv : BSubst derivation :=
+#[global] Instance bsubst_deriv : BSubst derivation :=
  fix bsubst_deriv n u d :=
  let '(Rule r s ds) := d in
  Rule (bsubst n u r) (bsubst n u s ) (map (bsubst_deriv n u) ds).
 
-Instance vmap_rule : VMap rule_kind :=
+#[global] Instance vmap_rule : VMap rule_kind :=
  fun h r =>
  match r with
  | All_e wit => All_e (vmap h wit)
@@ -664,40 +664,40 @@ Compute valid_deriv J captcha_bug.
 
 (** Correctness of earlier boolean equality tests *)
 
-Instance : EqbSpec term.
+#[global] Instance : EqbSpec term.
 Proof.
  red.
  fix IH 1. destruct x as [v|n|f l], y as [v'|n'|f' l']; cbn; try cons.
- - case eqbspec; cons.
- - case eqbspec; cons.
- - case eqbspec; [ intros <- | cons ].
+ - case_eqb; cons.
+ - case_eqb; cons.
+ - case_eqb; [ intros <- | cons ].
    change (list_forallb2 eqb l l') with (l =? l').
    change (EqbSpec term) in IH.
-   case eqbspec; cons.
+   case_eqb; cons.
 Qed.
 
-Instance : EqbSpec formula.
+#[global] Instance : EqbSpec formula.
 Proof.
  red.
  induction x; destruct y; cbn; try cons.
- - case eqbspec; [ intros <- | cons ].
-   case eqbspec; cons.
+ - case_eqb; [ intros <- | cons ].
+   case_eqb; cons.
  - case IHx; cons.
- - case eqbspec; [ intros <- | cons ].
+ - case_eqb; [ intros <- | cons ].
    case IHx1; [ intros <- | cons].
    case IHx2; cons.
- - case eqbspec; [ intros <- | cons ].
+ - case_eqb; [ intros <- | cons ].
    case IHx; cons.
 Qed.
 
-Instance : EqbSpec context.
+#[global] Instance : EqbSpec context.
 Proof.
  apply eqbspec_list.
 Qed.
 
-Instance : EqbSpec sequent.
+#[global] Instance : EqbSpec sequent.
 Proof.
- intros [] []. cbn. repeat (case eqbspec; try cons).
+ intros [] []. cbn. repeat (case_eqb; try cons).
 Qed.
 
 (** Better induction principle on terms *)
@@ -962,7 +962,7 @@ Qed.
 Class IsFClosed (A : Type) := fclosed : A -> bool.
 Arguments fclosed {_} {_} !_.
 
-Instance term_fclosed : IsFClosed term :=
+#[global] Instance term_fclosed : IsFClosed term :=
  fix term_fclosed t :=
   match t with
   | BVar _ => true
@@ -970,7 +970,7 @@ Instance term_fclosed : IsFClosed term :=
   | Fun _ l => forallb term_fclosed l
   end.
 
-Instance form_fclosed : IsFClosed formula :=
+#[global] Instance form_fclosed : IsFClosed formula :=
  fix form_fclosed f :=
   match f with
   | True | False => true

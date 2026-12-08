@@ -116,7 +116,7 @@ Lemma invars_unassoc v h :
 Proof.
  induction h as [|(x,u) h IH]; simpl.
  - namedec.
- - case eqbspec; simpl.
+ - case_eqb; simpl.
    + intros ->. rewrite IH. namedec.
    + intros NE. rewrite IH. namedec.
 Qed.
@@ -135,7 +135,7 @@ Lemma outvars_unassoc v h :
 Proof.
  induction h as [|(x,t) h IH]; simpl.
  - namedec.
- - case eqbspec; simpl; namedec.
+ - case_eqb; simpl; namedec.
 Qed.
 
 (** Free variables after [substs] *)
@@ -252,7 +252,7 @@ Proof.
  induction 1.
  - easy.
  - simpl. intros x t.
-   case eqbspec; eauto.
+   case_eqb; eauto.
    intros -> [= <-]. now exists z.
 Qed.
 
@@ -261,7 +261,7 @@ Lemma list_assoc_some_in v sub z :
 Proof.
  induction sub as [|(v',t) sub IH]; try easy.
  simpl.
- case eqbspec.
+ case_eqb.
  - intros <- [= ->]. simpl. namedec.
  - intros _ E. apply IH in E. simpl. namedec.
 Qed.
@@ -276,7 +276,7 @@ list_index v' (map fst sub') = Some k.
 Proof.
  induction 1; try easy.
  simpl.
- do 2 case eqbspec.
+ do 2 case_eqb.
  - intros. now exists 0.
  - intros NE <- [= <-] E. apply list_assoc_some_in in E.
    unfold Subst.vars in *. namedec.
@@ -298,7 +298,7 @@ Proof.
  revert n.
  induction inv; try easy.
  simpl.
- do 2 case eqbspec.
+ do 2 case_eqb.
  - intros <- <- n [= <-] _. now exists (Nam.Var z).
  - intros _ <- n [= <-]. clear IHinv.
    destruct list_index; simpl; congruence.
@@ -459,14 +459,14 @@ Lemma assoc_putVar (h:renaming) v :
   list_assoc v (map putVar h) = option_map Var (list_assoc v h).
 Proof.
  induction h as [|(a,b) h IH]; simpl; auto.
- case eqbspec; auto.
+ case_eqb; auto.
 Qed.
 
 Lemma unassoc_putVar (h:renaming) v :
   list_unassoc v (map putVar h) = map putVar (list_unassoc v h).
 Proof.
  induction h as [|(a,b) h IH]; simpl; auto.
- case eqbspec; simpl; intros; f_equal; auto.
+ case_eqb; simpl; intros; f_equal; auto.
 Qed.
 
 Lemma chgVar_some (h:renaming) x z :
@@ -486,7 +486,7 @@ Lemma chgVar_unassoc_at x (h:renaming) :
 Proof.
   unfold chgVar.
   induction h as [|(a,b) h IH]; simpl in *; auto.
-  repeat (case eqbspec; simpl; auto). congruence.
+  repeat (case_eqb; simpl; auto). congruence.
 Qed.
 
 Lemma chgVar_unassoc_else x y (h:renaming) :
@@ -494,7 +494,7 @@ Lemma chgVar_unassoc_else x y (h:renaming) :
 Proof.
   unfold chgVar.
   induction h as [|(a,b) h IH]; simpl in *; auto.
-  repeat (case eqbspec; simpl; auto). congruence.
+  repeat (case_eqb; simpl; auto). congruence.
 Qed.
 
 Fixpoint Inv vs (h:renaming) :=
@@ -529,7 +529,7 @@ Lemma Inv_notin vs (h:renaming) v z :
 Proof.
  induction h as [|(a,b) h IH]; simpl; try easy.
  intros (H & H' & IV).
- case eqbspec; auto.
+ case_eqb; auto.
  now intros <- [= ->].
 Qed.
 
@@ -540,7 +540,7 @@ Proof.
  induction h as [|(a,b) h IH]; simpl; try easy.
  intros (H & H' & IV).
  rewrite eqb_sym.
- case eqbspec; simpl.
+ case_eqb; simpl.
  - intros -> [= ->].
    rewrite <- unassoc_putVar.
    unfold Subst.outvars.
@@ -566,7 +566,7 @@ Proof.
  - namedec.
  - destruct IV as (H & H' & IV).
    rewrite eqb_sym.
-   case eqbspec; simpl.
+   case_eqb; simpl.
    + intros -> [IN|[= ->]]. intuition.
      unfold Subst.outvars. rewrite unionmap_map_in.
      intros ((a,b) & IN & IN'). rewrite unassoc_in in IN'.
@@ -587,7 +587,7 @@ Lemma Inv_inj vs (h:renaming) x y z :
 Proof.
  induction h as [|(a,b) h IH]; cbn; try easy.
  intros (H & H' & IV).
- repeat case eqbspec; auto.
+ repeat case_eqb; auto.
  - congruence.
  - intros NE <- [= <-] EQ.
    apply list_assoc_in2 in EQ. now apply H' in EQ.
@@ -614,7 +614,7 @@ Lemma Inv_unassoc vs (h:renaming) v :
 Proof.
  induction h as [|(a,b) h IH]; simpl; auto.
  intros (H & H' & IV).
- case eqbspec; simpl; auto.
+ case_eqb; simpl; auto.
  intros NE. do 2 (split; auto).
  intros a' b'. rewrite unassoc_in. firstorder.
 Qed.
@@ -653,10 +653,10 @@ Proof.
  case (eqbspec v a).
  - intros <-. now rewrite (chgVar_some h v z), eqb_refl.
  - intros NE.
-   case eqbspec.
+   case_eqb.
    + intros EQ'. destruct NE.
      rewrite <- (chgVar_some _ _ _ EQ) in EQ'.
-     eapply Inv_inj'; eauto with set.
+     eapply Inv_inj'; eauto; namedec.
    + intros NE'.
      destruct IN; [subst;easy|].
      assert (H' : Inv (Names.union (Names.of_list stk) (Names.singleton v)) h).
@@ -678,10 +678,10 @@ Proof.
  case (eqbspec v a).
  - intros <-. now rewrite chgVar_none, eqb_refl.
  - intros NE.
-   case eqbspec.
+   case_eqb.
    + intros EQ'. destruct NE.
      rewrite <- (chgVar_none _ _ EQ) in EQ'.
-     eapply Inv_inj'; eauto with set.
+     eapply Inv_inj'; eauto; namedec.
    + intros NE'.
      assert (H : Inv (Names.union (Names.of_list stk) (Names.singleton v)) h).
      { eapply Inv_subset; eauto. namedec. }
@@ -792,7 +792,7 @@ Proof.
      { rewrite map_map. rewrite in_map_iff in *.
        intros ((a,b) & EQ & IN). apply NI'. now exists (a,b). }
      rewrite list_assoc_app_r by auto.
-     simpl. case eqbspec; simpl.
+     simpl. case_eqb; simpl.
      * intros <-. apply list_index_notin in NI.
        change Names.elt with variable in *.
        rewrite NI. cbn. unfold Mix.varsubst. rewrite eqb_refl.
@@ -843,10 +843,10 @@ Proof.
  - unfold chgVar. simpl. rewrite eqb_refl. namedec0.
  - unfold stk' in IN. rewrite in_map_iff in IN.
    destruct IN as (y & EQ & IN). revert EQ.
-   case eqbspec.
+   case_eqb.
    + intros -> <-.
      rewrite chgVar_none; [namedec0|]; simpl.
-     case eqbspec; [intros <-;namedec0|].
+     case_eqb; [intros <-;namedec0|].
      intros _.
      assert (NO : list_assoc z' g' = None).
      { apply list_assoc_notin.
@@ -855,7 +855,7 @@ Proof.
      rewrite Hg'. rewrite assoc_putVar.
      now destruct (list_assoc z' g).
    + intros NE' ->. unfold chgVar. simpl.
-     case eqbspec; [namedec0|].
+     case_eqb; [namedec0|].
      intros NE''.
      fold (chgVar g v0). rewrite Hg.
      rewrite chgVar_unassoc_else by auto.
@@ -876,7 +876,7 @@ Proof.
    induction stk' as [|a stk' IH]; auto.
    simpl. rewrite IH.
    case (eqbspec a x); auto.
-   repeat case eqbspec; intros; subst; intuition.
+   repeat case_eqb; intros; subst; intuition.
 Qed.
 
 Lemma Inv_Inv
@@ -903,7 +903,7 @@ Proof.
    { rewrite names_of_list_in.
      unfold stk'. rewrite in_map_iff.
      intros (z0 & EQ & IN). rewrite <- names_of_list_in in IN.
-     revert EQ. case eqbspec; [|easy].
+     revert EQ. case_eqb; [|easy].
      intros -> <-; exact (Hz'' IN). }
    revert Hz NI'. unfold vars. namedec00.
  - intros a b Hab.
@@ -925,7 +925,7 @@ Proof.
    { unfold stk'. clear. intros x.
      rewrite Names.add_spec, !names_of_list_in, in_map_iff.
      intros (x0 & EQ & IN). revert EQ.
-     case eqbspec; intros; subst; auto. }
+     case_eqb; intros; subst; auto. }
    rewrite H. intro. unfold vars. namedec00.
 Qed.
 
@@ -956,7 +956,7 @@ Proof.
  apply nam2mix_indep.
  intros y Hy.
  simpl.
- case eqbspec; auto.
+ case_eqb; auto.
  intros Hyz. f_equal.
  unfold f' in Hy.
  rewrite substs_freevars in Hy. simpl in Hy.
@@ -977,7 +977,7 @@ Proof.
  { apply chgVar_none. now apply list_assoc_notin. }
  assert (Hgz' : chgVar ((v, z) :: g) z' = z').
  { apply chgVar_none. simpl.
-   case eqbspec; [unfold vars in Hz';namedec0|].
+   case_eqb; [unfold vars in Hz';namedec0|].
    intros NE2. apply list_assoc_notin.
    rewrite <- fst_putVar, <- Hg'.
    rewrite <- invars_in. namedec0. }
@@ -993,14 +993,14 @@ Proof.
  case (eqbspec s z).
  - intros ->.
    rewrite Hhz, Hgz'.
-   do 2 (case eqbspec; easy || intros _). f_equal; auto.
+   do 2 (case_eqb; easy || intros _). f_equal; auto.
  - intros Hsz.
    case (eqbspec s v).
    + intros ->.
      set (hv := chgVar h v) in *.
      unfold chgVar at 2. simpl. rewrite eqb_refl.
      case (eqbspec y z); easy || intros _.
-     case eqbspec; [|intros;f_equal;auto].
+     case_eqb; [|intros;f_equal;auto].
      intros ->. exfalso.
      clear IH Hz' Hyz' Hgz'.
      assert (list_assoc v h = Some hv).
@@ -1011,9 +1011,9 @@ Proof.
      rewrite <- Hg, <- Hg'. unfold vars. namedec00.
    + intros NE.
      replace (chgVar ((v, z)::g) s) with (chgVar h s).
-     { case eqbspec; intros; f_equal; auto. }
+     { case_eqb; intros; f_equal; auto. }
      { symmetry. unfold chgVar at 1. simpl.
-       case eqbspec; easy || intros _.
+       case_eqb; easy || intros _.
        fold (chgVar g s). rewrite Hg.
        apply chgVar_unassoc_else; auto. }
 Qed.
@@ -1035,7 +1035,7 @@ Proof.
  rewrite Hg at 1. rewrite chgVar_unassoc_at.
  apply nam2mix_indep.
  intros y Hy.
- simpl. case eqbspec; auto.
+ simpl. case_eqb; auto.
  intros NE. f_equal.
  assert (NE' : y <> chgVar h v).
  { unfold chgVar. rewrite list_assoc_dft_alt.
@@ -1055,11 +1055,11 @@ Proof.
  case (eqbspec a v).
  - intros ->.
    rewrite chgVar_unassoc_at.
-   do 2 (case eqbspec; easy || intros _).
+   do 2 (case_eqb; easy || intros _).
    now f_equal.
  - intros NE2.
    rewrite chgVar_unassoc_else; auto.
-   case eqbspec; auto. intros _. now f_equal.
+   case_eqb; auto. intros _. now f_equal.
 Qed.
 
 Lemma nam2mix_altsubsts (stk:list variable) h (x:variable) t f:
@@ -1085,13 +1085,13 @@ Proof.
    set (g := list_unassoc v h).
    assert (Hg : g' = map putVar g).
    { unfold g', g. apply unassoc_putVar. }
-   case eqbspec; cbn.
+   case_eqb; cbn.
    + (* x = v *)
      intros <-.
      rewrite app_nil_r.
      unfold Mix.fsubst.
      rewrite form_vmap_id.
-     2:{ intros v. unfold Mix.varsubst. case eqbspec; auto.
+     2:{ intros v. unfold Mix.varsubst. case_eqb; auto.
          intros <-. rewrite nam2mix_fvars. simpl. namedec. }
      change
        (nam2mix (map (chgVar h) stk)
@@ -1142,11 +1142,11 @@ Proof.
          assert (a <> z) by (intros ->; namedec0).
          unfold g in IN. rewrite unassoc_in in IN. right.
          unfold stk'. rewrite in_map_iff. exists a.
-         case eqbspec; try easy. split; auto. eapply SU. apply IN. }
+         case_eqb; try easy. split; auto. eapply SU. apply IN. }
        { clear CL CL' IN.
          intros [->|IN]; [easy|]. unfold stk' in IN. rewrite in_map_iff in IN.
          destruct IN as (x0 & EQ & IN). revert EQ.
-         case eqbspec; intros; subst; auto. namedec0. }
+         case_eqb; intros; subst; auto. namedec0. }
        { apply stack_notin_term with (h:=h)(g':=g'); auto.
          revert Hz. namedec00.
          revert Hz'. unfold Subst.vars. namedec00. }
@@ -1187,7 +1187,7 @@ Proof.
  apply nam2mix_altsubst.
 Qed.
 
-Instance : Proper (eq ==> eq ==> AlphaEq ==> AlphaEq) Alt.subst.
+#[global] Instance : Proper (eq ==> eq ==> AlphaEq ==> AlphaEq) Alt.subst.
 Proof.
  intros x x' <- t t' <- f f' Hf.
  now rewrite !subst_alt, Hf.

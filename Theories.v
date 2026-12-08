@@ -357,7 +357,7 @@ Lemma Henkin_signext sign c :
 Proof.
  intros Hc.
  split; unfold optfun_finer, opt_finer; cbn; auto.
- intros a. case eqbspec; intros; subst; auto.
+ intros a. case_eqb; intros; subst; auto.
 Qed.
 
 Lemma Henkin_ax_wc th A c :
@@ -463,7 +463,7 @@ Lemma delcst_signext sign c :
  SignExtend (delcst sign c) sign.
 Proof.
  split; unfold optfun_finer, opt_finer; cbn; auto.
- intros a. case eqbspec; intros; subst; auto.
+ intros a. case_eqb; intros; subst; auto.
 Qed.
 
 Definition AxiomsWithout th c :=
@@ -661,9 +661,8 @@ Proof.
  revert t.
  fix IH 1. destruct t as [ | | f l]; cbn; auto.
  intros NI.
- case eqbspec; [namedec|].
- intros _. destruct funsymbs; auto.
- case eqb; auto.
+ case_eqb; [namedec|].
+ intros _. destruct funsymbs; auto. rewrite <- !andb_lazy_alt; f_equal.
  revert l NI.
  fix IH' 1. destruct l as [ |t l]; cbn; auto.
  intros NI'.
@@ -675,8 +674,7 @@ Lemma form_funs_ok sign f c :
  check (delcst sign c) f = check sign f.
 Proof.
  induction f; cbn; auto.
- - intros NI. destruct predsymbs; auto.
-   case eqb; auto.
+ - intros NI. destruct predsymbs; auto. rewrite <- !andb_lazy_alt; f_equal.
    revert l NI.
    induction l as [|t l]; cbn; auto.
    intros NI'.
@@ -806,7 +804,7 @@ Lemma delcst_HenkinAll_signext th (nc : NewCsts th) n :
  SignExtend th (delcst (HenkinAll_sign th nc) (nc n)).
 Proof.
  split; cbn; unfold optfun_finer, opt_finer; auto.
- intros a. case eqbspec.
+ intros a. case_eqb.
  - intros ->. left. apply csts_ok.
  - intros _. destruct (test th nc a) eqn:E; auto.
    left. apply test_ok in E. destruct E as (m, <-).

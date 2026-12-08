@@ -4,7 +4,7 @@
 (** The NatDed development, Pierre Letouzey, 2019-2020.
     This file is released under the CC0 License, see the LICENSE file *)
 
-Require Import Defs Mix Toolbox.
+Require Import Defs Mix Toolbox NameProofs.
 Local Open Scope bool_scope.
 Local Open Scope eqb_scope.
 
@@ -35,7 +35,7 @@ Lemma wf_spec {T}`{Check T}`{Level T} sign (t:T) :
   reflect (WF sign t) (wf sign t).
 Proof.
  unfold WF, wf, BClosed.
- destruct check; cbn; [case eqbspec|]; now constructor.
+ destruct check; cbn; [case_eqb|]; now constructor.
 Qed.
 
 Lemma wf_iff {T}`{Check T}`{Level T} sign (t:T) :
@@ -122,7 +122,7 @@ Implicit Types A : formula.
 Lemma term_wc_spec sign t : reflect (WC sign t) (wc sign t).
 Proof.
  unfold WC, wc.
- case wf_spec; cbn; [ | now constructor].
+ case (wf_spec _ t); cbn; [ | now constructor].
  destruct (fclosed t) eqn:E.
  - rewrite term_fclosed_spec in E. now constructor.
  - constructor. rewrite <- term_fclosed_spec, E. easy.
@@ -136,7 +136,7 @@ Qed.
 Lemma wc_spec sign A : reflect (WC sign A) (wc sign A).
 Proof.
  unfold WC, wc.
- case wf_spec; cbn; [ | now constructor].
+ case (wf_spec _ A); cbn; [ | now constructor].
  destruct (fclosed A) eqn:E.
  - rewrite form_fclosed_spec in E. now constructor.
  - constructor. rewrite <- form_fclosed_spec, E. easy.
@@ -172,7 +172,7 @@ Qed.
 Lemma Op_WC sign o A B :
  WC sign (Op o A B) <-> WC sign A /\ WC sign B.
 Proof.
- unfold WC, FClosed. cbn. rewrite Op_WF; intuition.
+ unfold WC, FClosed. cbn. rewrite Op_WF. intuition.
 Qed.
 
 Lemma bsubst_cst_WC sign c A :
@@ -181,7 +181,7 @@ Lemma bsubst_cst_WC sign c A :
 Proof.
  intros E ((CK,BC),FC).
  repeat split; unfold BClosed in *; cbn in *.
- - rewrite check_bsubst; auto. cbn. now rewrite E, eqb_refl.
+ - rewrite check_bsubst; auto. cbn. now rewrite E.
  - apply Nat.le_0_r, level_bsubst; lia.
  - rewrite <- !form_fclosed_spec in *. now rewrite fclosed_bsubst.
 Qed.

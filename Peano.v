@@ -427,14 +427,14 @@ Lemma PeanoFuns_ok s :
  funsymbs PeanoSign s = get_arity (PeanoFuns s).
 Proof.
  unfold PeanoSign, peano_sign, PeanoFuns. simpl.
- repeat (case eqbspec; auto); congruence.
+ repeat (case_eqb; auto); congruence.
 Qed.
 
 Lemma PeanoPreds_ok s :
  predsymbs PeanoSign s = get_arity (PeanoPreds s).
 Proof.
  unfold PeanoSign, peano_sign, PeanoPreds. simpl.
- repeat (case eqbspec; auto); congruence.
+ repeat (case_eqb; auto); congruence.
 Qed.
 
 Definition PeanoPreModel : PreModel nat PeanoTheory :=

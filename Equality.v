@@ -69,10 +69,10 @@ Lemma Leibniz_term (t:term) n u u' :
 Proof.
  induction t as [ v | m | f l IH] using term_ind'; intros Ht Hu Hu'.
  - cbn. now inst_axiom ax1 [FVar v].
- - cbn in Hu,Hu'. cbn. revert Hu Hu'. case eqbspec.
+ - cbn in Hu,Hu'. cbn. revert Hu Hu'. case_eqb.
    + intros -> _ _. apply R'_Ax.
    + intros _ [= ] _.
- - cbn in Ht. revert Ht.  repeat case eqbspec; try easy.
+ - cbn in Ht. revert Ht.  repeat case_eqb; try easy.
    + (* O *)
      intros ? -> C.
      destruct l; try easy. cbn in *.
@@ -140,7 +140,7 @@ Proof.
    cbn in Hu, Hu'. red in Hu, Hu'. cbn in Hu, Hu'.
    revert HA.
    cbn.
-   repeat case eqbspec; try easy. intros Hl -> C.
+   repeat case_eqb; try easy. intros Hl -> C.
    destruct l as [|x [|y [| ]]]; try easy. cbn in *.
    rewrite andb_true_r in C. rewrite andb_true_iff in C.
    rewrite !max_0 in *.

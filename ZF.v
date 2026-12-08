@@ -559,7 +559,7 @@ Lemma ZFPreds_ok s :
  predsymbs ZFSign s = get_arity (ZFPreds s).
 Proof.
  unfold ZFSign, zf_sign, ZFPreds. simpl.
- repeat (case eqbspec; cbn; try easy).
+ repeat (case_eqb; cbn; try easy).
 Qed.
 
 Definition preZF : PreModel Ens ZF :=
@@ -585,12 +585,12 @@ Proof.
  induction A; intros L L' C E; try apply interp_quant;
   cbn -[EQ] in *; try easy.
  - revert C. unfold ZFPreds. unfold predicate_symbol, name in *.
-   case eqbspec; intros.
+   case_eqb; intros.
    + rewrite lazy_andb_iff in C. destruct C as (C,_).
      destruct l as [|a [|b [|c l]]]; try easy. cbn.
      f_equiv; apply tinterp_zf_congr; auto.
    + revert C.
-     case eqbspec; intros; try easy.
+     case_eqb; intros; try easy.
      rewrite lazy_andb_iff in C. destruct C as (C,_).
      destruct l as [|a [|b [|c l]]]; try easy. cbn.
      f_equiv; apply tinterp_zf_congr; auto.

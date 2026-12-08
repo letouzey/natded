@@ -78,7 +78,7 @@ Proof.
  revert t.
  fix IH 1. destruct t as [ | | f l]; cbn; auto with *.
  destruct funsymbs; cbn; auto with *.
- case eqbspec; cbn; auto with *.
+ case_eqb; cbn; auto with *.
  intros _. clear f a.
  revert l.
  fix IH' 1. destruct l as [ |t l]; cbn; auto using Nat.max_le_compat with *.
@@ -95,7 +95,7 @@ Lemma restrict_level sign x f :
 Proof.
  induction f; cbn; auto using Nat.max_le_compat with *; try lia.
  destruct predsymbs; cbn; auto with *.
- case eqbspec; cbn; auto with *.
+ case_eqb; cbn; auto with *.
  intros _. clear p a.
  induction l as [|t l IH]; cbn;
    auto using Nat.max_le_compat, restrict_term_level.
@@ -113,7 +113,7 @@ Lemma restrict_term_fvars sign x t :
 Proof.
  induction t as [ | | f l IH] using term_ind'; cbn; auto with *.
  destruct funsymbs; cbn; auto with *.
- case eqbspec; cbn; auto with *.
+ case_eqb; cbn; auto with *.
  intros _. apply subset_unionmap_map'; auto.
 Qed.
 
@@ -123,7 +123,7 @@ Lemma restrict_form_fvars sign x f :
 Proof.
  induction f; cbn; auto with *.
  destruct predsymbs; cbn; auto with *.
- case eqbspec; cbn; auto with *.
+ case_eqb; cbn; auto with *.
  intros _. apply subset_unionmap_map'.
  intros t _. apply restrict_term_fvars.
 Qed.
@@ -168,10 +168,10 @@ Lemma restrict_term_bsubst sign x n (t u:term) :
   bsubst n (restrict_term sign x u) (restrict_term sign x t).
 Proof.
  induction t as [ | |f l IH] using term_ind'; cbn; auto.
- - case eqbspec; auto.
+ - case_eqb; auto.
  - destruct funsymbs; cbn; auto with *.
    rewrite map_length.
-   case eqbspec; cbn; auto.
+   case_eqb; cbn; auto.
    intros _.
    f_equal. rewrite !map_map. apply map_ext_iff; auto.
 Qed.
@@ -183,7 +183,7 @@ Proof.
  - case Nat.leb_spec; auto.
  - destruct funsymbs; cbn; auto with *.
    rewrite map_length.
-   case eqbspec; cbn; auto.
+   case_eqb; cbn; auto.
    intros _. f_equal. rewrite !map_map. apply map_ext_iff; auto.
 Qed.
 
@@ -195,7 +195,7 @@ Proof.
  induction f; cbn; intros; f_equal; auto.
  destruct predsymbs; cbn; auto with *.
  rewrite map_length.
- case eqbspec; cbn; auto.
+ case_eqb; cbn; auto.
  intros _.
  f_equal. rewrite !map_map.
  apply map_ext_iff; auto using restrict_term_bsubst.
@@ -244,7 +244,7 @@ Lemma restrict_term_check sign x (t:term) :
 Proof.
  induction t as [ | | f l IH] using term_ind'; cbn; auto.
  destruct funsymbs eqn:E; try easy.
- case eqbspec; cbn; auto.
+ case_eqb; cbn; auto.
  intros <-.
  rewrite E, map_length, eqb_refl, forallb_map, forallb_forall; auto.
 Qed.
@@ -254,7 +254,7 @@ Lemma restrict_form_check sign x (f:formula) :
 Proof.
  induction f; cbn; auto.
  - destruct predsymbs eqn:E; try easy.
-   case eqbspec; cbn; auto.
+   case_eqb; cbn; auto.
    intros <-.
    rewrite E, map_length, eqb_refl, forallb_map, forallb_forall;
     auto using restrict_term_check.
@@ -533,13 +533,13 @@ Lemma forcelevel_bsubst_term n x (u t:term) :
   bsubst n (forcelevel_term n x u) (forcelevel_term (S n) x t).
 Proof.
  induction t as [ | | f l IH] using term_ind'; cbn; auto.
- - case eqbspec.
+ - case_eqb.
    + intros; subst.
      case Nat.leb_spec; try lia. cbn. now rewrite eqb_refl.
    + simpl.
      case Nat.leb_spec.
      * intros LE NE. cbn - [Nat.ltb].
-       case eqbspec; [intros; exfalso; lia|intros _].
+       case_eqb; [intros; exfalso; lia|intros _].
        case Nat.ltb_spec; auto; lia.
      * intros LT _. cbn - [Nat.ltb].
        case Nat.ltb_spec; auto; lia.
@@ -616,7 +616,7 @@ Proof.
  - case Nat.ltb_spec; auto.
  - destruct funsymbs as [ar|] eqn:E; auto.
    rewrite map_length.
-   case eqbspec; cbn; auto.
+   case_eqb; cbn; auto.
    intros _. f_equal.
    rewrite !map_map.
    apply map_ext_iff; auto.
@@ -630,7 +630,7 @@ Proof.
  induction f; cbn; intros; f_equal; auto.
  destruct predsymbs as [ar|] eqn:E; auto.
  rewrite map_length.
- case eqbspec; cbn; auto.
+ case_eqb; cbn; auto.
  intros _. f_equal.
  rewrite !map_map.
  apply map_ext_iff; auto using restrict_forcelevel_term.

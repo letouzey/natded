@@ -123,7 +123,7 @@ Lemma tinterp_ext G L G' L' t :
 Proof.
  induction t as [ | |f l IH] using term_ind'; cbn;
   intros EG EL; auto with set.
- - apply nth_error_ext; auto.
+ - apply Utils.nth_error_ext; auto.
  - f_equal. apply map_ext_in.
    intros a Ha. apply IH; eauto with set.
    intros k LT. apply EL. apply Nat.lt_le_trans with (level a); auto.
@@ -142,8 +142,8 @@ Proof.
    intros a Ha. apply tinterp_ext; eauto with set.
    intros k LT. apply EL. apply Nat.lt_le_trans with (level a); auto.
    now apply list_max_map_in.
- - setoid_rewrite Nat.max_lt_iff in EL. apply IHA1; eauto with set.
- - setoid_rewrite Nat.max_lt_iff in EL. apply IHA2; eauto with set.
+ - setoid_rewrite Nat.max_lt_iff in EL. apply IHA1; auto with set.
+ - setoid_rewrite Nat.max_lt_iff in EL. apply IHA2; auto with set.
  - intros m. apply IHA; eauto with set.
    destruct k; cbn; auto. intros H. apply EL. lia.
 Qed.
@@ -196,8 +196,7 @@ Lemma finterp_lift G L A n :
 Proof.
  revert n L; induction A; intros; try apply interp_quant;
   cbn; f_equiv; try easy.
- - rewrite map_map. apply map_ext; auto using tinterp_lift.
- - intros m; apply IHA.
+ rewrite map_map. apply map_ext; auto using tinterp_lift.
 Qed.
 
 Lemma tinterp_bsubst_gen G L L' u m n t :
@@ -209,9 +208,9 @@ Proof.
  revert u.
  induction t as [ | |f l IH] using term_ind'; cbn; intros u Hm Hn Hk.
  - trivial.
- - case eqbspec; intros; subst; auto.
+ - case_eqb; intros; subst; auto.
    + symmetry. now apply nth_error_some_nth.
-   + cbn. apply nth_error_ext; auto. symmetry; auto.
+   + cbn. apply Utils.nth_error_ext; auto. symmetry; auto.
  - f_equiv. rewrite map_map. apply map_ext_in; auto.
 Qed.
 
@@ -275,7 +274,7 @@ Proof.
  intros. apply (@finterp_bsubst G [] u m 0 A); auto.
 Qed.
 
-Ltac prove_ext := intros ? ?; cbn; case eqbspec; auto; namedec.
+Ltac prove_ext := intros ? ?; cbn; case_eqb; auto; namedec.
 
 Lemma finterp_bsubst_adhoc G m x A :
  level A <= 1 ->

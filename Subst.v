@@ -25,7 +25,7 @@ Lemma term_subst_notin x u t :
  Term.subst x u t = t.
 Proof.
  induction t as [v|f a IH] using term_ind'; cbn.
- - case eqbspec; auto. namedec.
+ - case_eqb; auto. namedec.
  - intros NI. f_equal. apply map_id_iff.
    intros t Ht. apply IH; auto. eapply unionmap_notin; eauto.
 Qed.
@@ -39,10 +39,10 @@ Lemma term_subst_subst x u x' u' t :
 Proof.
  intros NE NI.
  induction t using term_ind'; cbn.
- - case eqbspec; [intros ->|intros NE'].
+ - case_eqb; [intros ->|intros NE'].
    + rewrite <- eqb_neq in NE. rewrite NE. cbn.
      now rewrite eqb_refl.
-   + case eqbspec; [intros ->|intros NE''].
+   + case_eqb; [intros ->|intros NE''].
      * cbn. rewrite eqb_refl.
        rewrite term_subst_notin; auto.
      * cbn. rewrite <-eqb_neq in NE',NE''. now rewrite NE', NE''.
@@ -58,7 +58,7 @@ Lemma term_subst_chain x y u t :
 Proof.
  intros NI.
  induction t using term_ind'; cbn.
- - case eqbspec; [intros ->|intros NE].
+ - case_eqb; [intros ->|intros NE].
    + simpl. now rewrite eqb_refl.
    + rewrite term_subst_notin; auto with set.
  - simpl in *. rewrite unionmap_in in NI.
@@ -74,7 +74,7 @@ Lemma term_subst_bis v z u t :
  Term.subst v (Var z) t.
 Proof.
  induction t as [x | f l IH] using term_ind'; intro H; cbn.
- - case eqbspec; cbn.
+ - case_eqb; cbn.
    + apply eqb_neq in H. now rewrite H.
    + intros H'. apply eqb_neq in H'. now rewrite H'.
  - f_equal. rewrite map_map. apply map_ext_iff. intros.
@@ -110,7 +110,7 @@ Proof.
  induction f; cbn; intros NI; f_equal; auto with set.
  - apply map_id_iff. intros a Ha. apply term_subst_notin.
    eapply unionmap_notin; eauto.
- - case eqbspec; cbn; auto with set.
+ - case_eqb; cbn; auto with set.
 Qed.
 
 (** Renaming in chain *)
@@ -125,7 +125,7 @@ Proof.
    rewrite unionmap_in in R. contradict R. now exists a.
  - auto with set.
  - auto with set.
- - intros. f_equal. repeat case eqbspec; auto.
+ - intros. f_equal. repeat case_eqb; auto.
    namedec.
    intros. apply rename_notin. rewrite freevars_allvars. namedec.
    intros. apply IHf. namedec.
@@ -155,7 +155,7 @@ Proof.
  induction f; simpl; intros; f_equal; auto.
  - rewrite map_map. apply map_ext_iff. intros.
    apply term_subst_bis; auto.
- - case eqbspec; simpl; intuition.
+ - case_eqb; simpl; intuition.
 Qed.
 
 (** FORMULA SUBSTITUTION *)
@@ -177,7 +177,7 @@ Proof.
  induction h.
  - inversion 1.
  - intros v t [ ] LT; simpl in *; simpl_height; auto.
-   case eqb; auto.
+   case_eqb; auto.
    case negb; simpl; auto.
    rewrite IHh, rename_height; auto.
 Qed.
@@ -195,7 +195,7 @@ Proof.
  revert h' v t f.
  induction h; [inversion 1|]; destruct h';[inversion 2|].
  destruct f; cbn -[fresh]; intros; simpl_height; f_equal; auto.
- case eqbspec; intros; auto.
+ case_eqb; intros; auto.
  destruct negb eqn:E; f_equal; auto.
 Qed.
 
@@ -218,7 +218,7 @@ Proof.
  induction h as [|h IH].
  - inversion 1.
  - destruct f; simpl; intros; simpl_height; f_equal; auto with set.
-   case eqbspec; auto.
+   case_eqb; auto.
    intros NE.
    rewrite mem_false; simpl; f_equal; auto with set.
 Qed.

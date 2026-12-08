@@ -132,14 +132,14 @@ Inductive op := And | Or | Impl.
 
 Inductive quant := All | Ex.
 
-Instance op_eqb : Eqb op :=
+#[global] Instance op_eqb : Eqb op :=
  fun o1 o2 =>
   match o1, o2 with
   | And, And | Or, Or | Impl, Impl => true
   | _, _ => false
   end.
 
-Instance quant_eqb : Eqb quant :=
+#[global] Instance quant_eqb : Eqb quant :=
  fun q1 q2 =>
   match q1, q2 with
   | All, All | Ex, Ex => true
@@ -159,12 +159,12 @@ Definition pr_quant q :=
   | Ex => "∃"
   end.
 
-Instance : EqbSpec op.
+#[global] Instance : EqbSpec op.
 Proof.
  intros [ ] [ ]; now constructor.
 Qed.
 
-Instance : EqbSpec quant.
+#[global] Instance : EqbSpec quant.
 Proof.
  intros [ ] [ ]; now constructor.
 Qed.
@@ -176,14 +176,14 @@ Inductive logic := K | J.
 Definition Classic := K.
 Definition Intuiti := J.
 
-Instance logic_eqb : Eqb logic :=
+#[global] Instance logic_eqb : Eqb logic :=
   fun l1 l2 =>
     match l1, l2 with
     | K, K | J, J => true
     | _, _ => false
     end.
 
-Instance : EqbSpec logic.
+#[global] Instance : EqbSpec logic.
 Proof.
  intros [ ] [ ]; now constructor.
 Qed.

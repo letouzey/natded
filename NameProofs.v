@@ -209,7 +209,7 @@ Proof.
  now setoid_rewrite InA_In.
 Qed.
 
-Instance flatmap_subset :
+#[global] Instance flatmap_subset :
  Proper (eq ==> Subset ==> Subset) flatmap.
 Proof.
  intros f f' <- s s' E v.
@@ -217,7 +217,7 @@ Proof.
  intros (w & Hw & Hw'). exists w; auto.
 Qed.
 
-Instance map_proper :
+#[global] Instance map_proper :
  Proper (eq ==> Equal ==> Equal) map.
 Proof.
  unfold map.
@@ -228,7 +228,7 @@ Proof.
  - intros x y z. namedec.
 Qed.
 
-Instance flatmap_proper :
+#[global] Instance flatmap_proper :
  Proper (eq ==> Equal ==> Equal) flatmap.
 Proof.
  unfold flatmap.
@@ -410,7 +410,7 @@ Proof.
  exists (fresh names). apply fresh_ok.
 Qed.
 
-Instance : Proper (Equal ==> eq ==> eq ==> eq) fresh_loop.
+#[global] Instance : Proper (Equal ==> eq ==> eq ==> eq) fresh_loop.
 Proof.
  intros vs vs' EQ id id' <- n n' <-.
  revert vs vs' EQ id.
@@ -418,7 +418,7 @@ Proof.
  rewrite <- EQ. destruct mem; cbn; auto.
 Qed.
 
-Instance : Proper (Equal ==> eq) fresh.
+#[global] Instance : Proper (Equal ==> eq) fresh.
 Proof.
  intros vs vs' EQ.
  unfold fresh. now rewrite <-EQ.

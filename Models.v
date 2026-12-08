@@ -168,8 +168,7 @@ Proof.
  induction t using term_ind'; cbn; auto.
  - destruct G as (t,Ht); cbn; auto. apply term_wc_iff in Ht. apply Ht.
  - rewrite map_length.
-   destruct (funsymbs th f); [|easy].
-   case eqb; [|easy].
+   destruct (funsymbs th f); [|easy]. rewrite <- !andb_lazy_alt; f_equal.
    rewrite forallb_map. now apply forallb_ext.
 Qed.
 
@@ -195,8 +194,7 @@ Lemma fclosure_check G A :
 Proof.
  induction A; cbn; auto.
  - rewrite map_length.
-   destruct predsymbs; [|easy].
-   case eqb; [|easy].
+   destruct predsymbs; [|easy]. rewrite <- !andb_lazy_alt; f_equal.
    rewrite forallb_map. apply forallb_ext. intros x _.
    apply (tclosure_check G).
  - now rewrite IHA1, IHA2.
@@ -399,7 +397,7 @@ Proof.
         in Thm.
        assert (WF th (bsubst 0 (Cst c) A)).
        { split.
-         - apply check_bsubst; cbn; auto. now rewrite Hc, eqb_refl.
+         - apply check_bsubst; cbn; auto. now rewrite Hc.
            apply W.
          - apply Nat.le_0_r, level_bsubst; auto. }
        rewrite Thm_Not in Thm by (apply fclosure_wc; auto).

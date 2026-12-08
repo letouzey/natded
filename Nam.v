@@ -120,7 +120,7 @@ Fixpoint subst x u t :=
 
 (** Boolean equality over terms *)
 
-Instance eqb : Eqb term :=
+#[global] Instance eqb : Eqb term :=
  fix term_eqb t1 t2 :=
   match t1, t2 with
   | Var v1, Var v2 => v1 =? v2
@@ -326,7 +326,7 @@ Definition αeq f1 f2 :=
 (** This alpha equivalence can be see as a boolean equality,
     with syntax [=?]. But it will not be a [EqbSpec]. *)
 
-Instance eqb_inst_form : Eqb formula := αeq.
+#[global] Instance eqb_inst_form : Eqb formula := αeq.
 Arguments eqb_inst_form !_ !_.
 
 Compute αeq
@@ -408,7 +408,7 @@ Definition freevars '(Γ ⊢ A) :=
 Definition subst v t '(Γ ⊢ A) :=
   (Ctx.subst v t Γ, Form.subst v t A).
 
-Instance eqb : Eqb sequent :=
+#[global] Instance eqb : Eqb sequent :=
  fun '(Γ1 ⊢ A1) '(Γ2 ⊢ A2) => (Γ1 =? Γ2) &&& (A1 =? A2).
 
 End Seq.
@@ -531,12 +531,12 @@ Compute valid_deriv J captcha_bug.
 
 (** Two early proofs : correctness of boolean equality on terms ... *)
 
-Instance : EqbSpec term.
+#[global] Instance : EqbSpec term.
 Proof.
  red.
  fix IH 1. destruct x as [v|f l], y as [v'|f' l']; cbn; try cons.
- - case eqbspec; cons.
- - case eqbspec; [ intros <- | cons ].
+ - case_eqb; cons.
+ - case_eqb; [ intros <- | cons ].
    change (list_forallb2 eqb l l') with (l =? l').
    case (@eqbspec_list _ _ IH l l'); cons.
 Qed.

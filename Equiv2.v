@@ -26,7 +26,7 @@ Lemma nam2mix_ctx_eqb (c c' : Nam.context) :
 Proof.
  revert c'.
  induction c; destruct c'; cbn; auto.
- rewrite nam2mix_eqb. case eqb; auto.
+ rewrite nam2mix_eqb, <- !andb_lazy_alt. f_equal. easy.
 Qed.
 
 Lemma nam2mix_ctx_fvars (c : Nam.context) :
@@ -294,7 +294,7 @@ Qed.
 
 (** Alpha equivalence for contexts, sequents, rules, derivations *)
 
-Instance eqb_rule : Eqb Nam.rule_kind :=
+#[global] Instance eqb_rule : Eqb Nam.rule_kind :=
  fun r r' =>
    match r, r' with
    | Nam.Ax, Nam.Ax
@@ -318,7 +318,7 @@ Instance eqb_rule : Eqb Nam.rule_kind :=
    | _, _ => false
    end.
 
-Instance eqb_deriv : Eqb Nam.derivation :=
+#[global] Instance eqb_deriv : Eqb Nam.derivation :=
  fix eqb_deriv d d' :=
    match d, d' with
    | Rule r s l, Rule r' s' l' =>

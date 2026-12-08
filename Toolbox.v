@@ -67,7 +67,7 @@ Proof.
  induction t as [ | | f l IH] using term_ind'; cbn; auto.
  - case Nat.leb_spec; auto.
  - destruct funsymbs; auto.
-   rewrite map_length. case eqb; auto.
+   rewrite map_length, <- !andb_lazy_alt. f_equal.
    apply eq_true_iff_eq. rewrite forallb_map, !forallb_forall.
    split; intros H x Hx. rewrite <- IH; auto. rewrite IH; auto.
 Qed.
@@ -104,7 +104,7 @@ Lemma check_lift_form sign f k :
 Proof.
   revert k. induction f; cbn; auto.
   + destruct (predsymbs sign p); auto.
-    intro. rewrite map_length. case eqb; auto.
+    intro. rewrite map_length, <- !andb_lazy_alt. f_equal.
     apply eq_true_iff_eq. rewrite forallb_map, !forallb_forall.
     split; intros.
     - destruct H with (x := x); auto. rewrite check_lift. reflexivity.
@@ -130,7 +130,7 @@ Lemma check_bsubst_term sign n (u t:term) :
  check sign (bsubst n u t) = true.
 Proof.
  induction t as [ | | f l IH] using term_ind'; cbn; auto.
- - case eqbspec; auto.
+ - case_eqb; auto.
  - destruct funsymbs; auto.
    rewrite !lazy_andb_iff, map_length.
    intros Hu (Hl,Hl'); split; auto.
@@ -159,7 +159,7 @@ Lemma level_bsubst_term_max n u t :
 Proof.
  revert t. fix IH 1; destruct t; cbn -[Nat.max].
  - auto with arith.
- - case eqbspec; cbn -[Nat.max]; lia.
+ - case_eqb; cbn -[Nat.max]; lia.
  - revert l. fix IHl 1; destruct l; cbn -[Nat.max].
    + auto with arith.
    + specialize (IH t). specialize (IHl l). lia.
@@ -184,7 +184,7 @@ Lemma level_bsubst_term n u t :
  level (bsubst n u t) <= Nat.max n (level u).
 Proof.
  induction t as [ | | f l IH] using term_ind'; cbn; auto with arith.
- - case eqbspec; cbn; auto; intros; lia.
+ - case_eqb; cbn; auto; intros; lia.
  - intros Hl. rewrite map_map. apply list_max_map_le.
    rewrite list_max_map_le in Hl; auto.
 Qed.
@@ -209,7 +209,7 @@ Lemma level_bsubst_term' n (u t : term) :
   level (bsubst n u t) <= level t.
 Proof.
  intro Hu. revert t. fix IH 1. destruct t; cbn; auto.
- - case eqbspec; intros; subst; auto.
+ - case_eqb; intros; subst; auto.
  - revert l. fix IH' 1. destruct l; cbn; auto.
    apply Nat.max_le_compat; auto.
 Qed.
@@ -235,7 +235,7 @@ Lemma level_term_subst_inv n u t :
 Proof.
  revert t. fix IH 1; destruct t; cbn.
  - auto.
- - case eqbspec; intros; subst; auto.
+ - case_eqb; intros; subst; auto.
  - revert l. fix IHl 1; destruct l; cbn.
    + auto.
    + intros H. apply Nat.max_lub_iff in H. destruct H as (H,Hl).
@@ -267,7 +267,7 @@ Lemma term_level_bsubst_id n u (t:term) :
  level t <= n -> bsubst n u t = t.
 Proof.
  induction t as [ | |f l IH] using term_ind'; cbn; try easy.
- - case eqbspec; auto. intros ->. lia.
+ - case_eqb; auto. intros ->. lia.
  - intros LE.
    rewrite list_max_map_le in LE. f_equal. apply map_id_iff. intuition.
 Qed.
@@ -294,7 +294,7 @@ Qed.
 Lemma term_bsubst_id n t : bsubst n (BVar n) t = t.
 Proof.
  induction t as [ v | m | f l IH] using term_ind'; cbn; auto.
- - case eqbspec; auto.
+ - case_eqb; auto.
  - f_equal. rewrite <- (map_id l) at 2.
    apply map_ext_in. intros a IN. apply IH; auto.
 Qed.
@@ -312,7 +312,7 @@ Lemma swap_term_bsubst n m u v t :
  bsubst n u (bsubst m v t) = bsubst m v (bsubst n u t).
 Proof.
  induction t using term_ind'; cbn; auto.
- - repeat (case eqbspec; cbn; intros; subst); auto; try easy;
+ - repeat (case_eqb; cbn; intros; subst); auto; try easy;
    now rewrite bclosed_bsubst_id.
  - intros. f_equal. rewrite !map_map. apply map_ext_in; auto.
 Qed.
@@ -337,7 +337,7 @@ Proof.
  induction t as [ v | k | f l IH] using term_ind'; intros Ht.
  - now cbn.
  - cbn in Ht. cbn.
-   case eqbspec; intros; subst; cbn; case eqbspec; auto; try easy.
+   case_eqb; intros; subst; cbn; case_eqb; auto; try easy.
    intros. exfalso. lia.
  - cbn. f_equal. rewrite map_map.
    apply map_ext_in. intros a IN. apply IH; auto.
@@ -415,11 +415,11 @@ Proof.
  revert t t'.
  fix IH 1; destruct t, t'; cbn; intros NI; try discriminate.
  - intro E. exact E.
- - clear IH. case eqbspec; auto. intros -> [= ->]. namedec.
- - clear IH. case eqbspec; auto. intros -> [= ->]. namedec.
- - clear IH. do 2 case eqbspec; intros; subst; easy.
- - clear IH. case eqbspec; easy.
- - clear IH. case eqbspec; easy.
+ - clear IH. case_eqb; auto. intros -> [= ->]. namedec.
+ - clear IH. case_eqb; auto. intros -> [= ->]. namedec.
+ - clear IH. do 2 case_eqb; intros; subst; easy.
+ - clear IH. case_eqb; easy.
+ - clear IH. case_eqb; easy.
  - intros [= <- E]; f_equal.
    revert l l0 NI E.
    fix IH' 1; destruct l, l0; cbn; trivial; try discriminate.
@@ -631,13 +631,13 @@ Lemma term_fsubst_fsubst x y (u v t:term) :
 Proof.
  induction t as [ | |f l IH] using term_ind'; cbn;
   intros NE NI; auto.
- - do 2 (unfold varsubst; case eqbspec; cbn); intros; subst.
+ - do 2 (unfold varsubst; case_eqb; cbn); intros; subst.
    + easy.
    + unfold varsubst. now rewrite eqb_refl.
    + unfold fsubst. symmetry. apply term_vmap_id.
      intros z Hz. unfold varsubst.
-     case eqbspec; auto. namedec.
-   + unfold varsubst. now case eqbspec.
+     case_eqb; auto. namedec.
+   + unfold varsubst. now case_eqb.
  - f_equal. rewrite !map_map.
    apply map_ext_iff. intros a Ha.
    apply IH; auto.
@@ -711,7 +711,7 @@ Qed.
 
 Lemma sub_set_else x t h v : v<>x -> sub_set x t h v = h v.
 Proof.
- unfold sub_set. now case eqbspec.
+ unfold sub_set. now case_eqb.
 Qed.
 
 Lemma form_sub_set_ext x t h (f:formula) :
