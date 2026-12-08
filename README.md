@@ -55,7 +55,7 @@ Auxiliary files :
 
 ## Usage
 
-To be used with Coq >= 8.8. Just run `make` to compile.
+To be used with Coq >= 8.16 and <= 8.20. Just run `make` to compile.
 
 ## External dependencies
 

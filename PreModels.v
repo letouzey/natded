@@ -195,7 +195,7 @@ Lemma finterp_lift G L A n :
  finterp G L (lift n A) <-> finterp G (list_drop n L) A.
 Proof.
  revert n L; induction A; intros; try apply interp_quant;
-  cbn; f_equiv; try easy.
+  cbn; f_equiv; try easy; try (intros m; apply IHA).
  rewrite map_map. apply map_ext; auto using tinterp_lift.
 Qed.
 
